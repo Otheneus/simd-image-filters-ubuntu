@@ -32,6 +32,7 @@ arm64 runners in CI.
 | autopkgtest | 4/4 PASS | 3/3 PASS (`baseline-cpu` is amd64-only) |
 | installed size `libsif1` / `libsif-dev` / `sif-bench` | 80 / 36 / 72 KiB | 83 / 36 / 80 KiB |
 | `.deb` size (all three) | 58 KB | 49 KB |
+| snap (`sif-bench`, core24, strict) | built + installed + run in CI, 186 KiB artifact | 162 KiB artifact |
 
 Reproducibility: amd64 built twice in sbuild with a different build path
 (`--build-path=/build/a/much/longer/build/path`) and `-J1` vs. parallel: all three `.deb`s
