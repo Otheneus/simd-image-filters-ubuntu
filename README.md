@@ -94,28 +94,24 @@ done
 CI (`.github/workflows/package.yml`) does the same on `ubuntu-24.04` and
 `ubuntu-24.04-arm`, fails on any lintian E/W, and builds + installs the snap on both.
 
-## Publishing
+## Published
 
-### Launchpad PPA
-Needs a Launchpad account with your OpenPGP key and a PPA (e.g. `ppa:otheneus/sif`).
-Launchpad builds amd64 and arm64 itself from the signed source upload:
+| Where | Install | Status |
+|---|---|---|
+| Launchpad PPA [`ppa:otheneus/sif`](https://launchpad.net/~otheneus/+archive/ubuntu/sif) | `sudo add-apt-repository ppa:otheneus/sif && sudo apt install sif-bench libsif-dev` | noble, amd64 + arm64 built by Launchpad PPA_STATUS |
+| Snap Store [`sif-bench`](https://snapcraft.io/sif-bench) | `sudo snap install sif-bench` | rev 1 (amd64) + rev 2 (arm64) on `stable`; public once the Store's manual name review is done |
+
+How it was published (reusable for the next version):
 
 ```sh
-scripts/sbuild-docker.sh amd64                 # produces the .dsc / orig / debian.tar.xz
-cd ~/build/sif-deb/out/amd64/simd-image-filters-1.0.0
-debuild -S -sa -d -k<KEYID>        # signed source upload, includes the orig tarball
-cd .. && dput ppa:otheneus/sif simd-image-filters_1.0.0-1~noble1_source.changes
+# signed source upload (debsign asks for the GPG passphrase), Launchpad builds the binaries
+scripts/upload-ppa.sh <gpg-fingerprint> ppa:otheneus/sif
+# snapcraft login (Ubuntu One) inside a throw-away container, then upload the CI-built snaps
+scripts/upload-snap.sh <dir-with-.snap-files>
 ```
 
-`Maintainer`/changelog address must match the key's UID; set it with `dch` before signing.
-
-### Snap
-```sh
-snapcraft                     # or the CI artifact
-snapcraft login
-snapcraft register sif-bench
-snapcraft upload --release=stable sif-bench_1.0.0_amd64.snap
-```
+The GPG key used for the PPA is sign-only; Launchpad validates such keys by asking for a
+clear-signed challenge instead of an encrypted email.
 
 ## Layout
 
