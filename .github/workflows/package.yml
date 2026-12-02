@@ -15,13 +15,12 @@ jobs:
           - { arch: amd64, runner: ubuntu-24.04 }
           - { arch: arm64, runner: ubuntu-24.04-arm }   # native arm64, no emulation
     runs-on: ${{ matrix.runner }}
-    env:
-      STATE: ${{ runner.temp }}/state
     steps:
       - uses: actions/checkout@v4
       - name: Prepare
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          STATE=$RUNNER_TEMP/state && echo "STATE=$STATE" >> "$GITHUB_ENV"
           mkdir -p "$STATE/cache/sbuild" "$STATE/out" && chmod -R 777 "$STATE"
           docker build -q -t sif-pkg:noble tools/
       - name: Chroot cache
