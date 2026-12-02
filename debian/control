@@ -1,7 +1,7 @@
 Source: simd-image-filters
 Section: libs
 Priority: optional
-Maintainer: Otheneus <otheneus@users.noreply.github.com>
+Maintainer: Otheneus <cem_batukalkan@hotmail.com>
 Build-Depends: debhelper-compat (= 13), cmake, libgtest-dev
 Standards-Version: 4.6.2
 Homepage: https://github.com/Otheneus/simd-image-filters

@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: simd-image-filters
-Upstream-Contact: Otheneus <otheneus@users.noreply.github.com>
+Upstream-Contact: Otheneus <cem_batukalkan@hotmail.com>
 Source: https://github.com/Otheneus/simd-image-filters
 
 Files: *
