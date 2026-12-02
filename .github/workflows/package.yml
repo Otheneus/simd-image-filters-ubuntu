@@ -16,7 +16,7 @@ jobs:
           - { arch: arm64, runner: ubuntu-24.04-arm }   # native arm64, no emulation
     runs-on: ${{ matrix.runner }}
     env:
-      STATE: ${{ github.workspace }}/../state
+      STATE: ${{ runner.temp }}/state
     steps:
       - uses: actions/checkout@v4
       - name: Prepare
