@@ -36,7 +36,7 @@ arm64 runners in CI.
 
 Reproducibility: amd64 built twice in sbuild with a different build path
 (`--build-path=/build/a/much/longer/build/path`) and `-J1` vs. parallel: all three `.deb`s
-are bit-identical (`results/repro-amd64.txt`). The first attempt was not — see issue 11.
+are bit-identical (`results/repro-amd64.txt`). The first attempt was not â€” see issue 11.
 
 ### Packaging issues found and fixed (11)
 
@@ -98,7 +98,7 @@ CI (`.github/workflows/package.yml`) does the same on `ubuntu-24.04` and
 
 | Where | Install | Status |
 |---|---|---|
-| Launchpad PPA [`ppa:otheneus/sif`](https://launchpad.net/~otheneus/+archive/ubuntu/sif) | `sudo add-apt-repository ppa:otheneus/sif && sudo apt install sif-bench libsif-dev` | noble, amd64 + arm64 built by Launchpad PPA_STATUS |
+| Launchpad PPA [`ppa:otheneus/sif`](https://launchpad.net/~otheneus/+archive/ubuntu/sif) | `sudo add-apt-repository ppa:otheneus/sif && sudo apt install sif-bench libsif-dev` | noble, amd64 + arm64: signed upload accepted 2026-12-02, builds queued on Launchpad ([amd64](https://launchpad.net/~otheneus/+archive/ubuntu/sif/+build/34061608), [arm64](https://launchpad.net/~otheneus/+archive/ubuntu/sif/+build/34061609)) |
 | Snap Store [`sif-bench`](https://snapcraft.io/sif-bench) | `sudo snap install sif-bench` | rev 1 (amd64) + rev 2 (arm64) on `stable`; public once the Store's manual name review is done |
 
 How it was published (reusable for the next version):
