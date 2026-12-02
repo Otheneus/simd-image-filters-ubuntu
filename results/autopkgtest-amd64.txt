@@ -1,0 +1,5 @@
+=== autopkgtest summary (amd64)
+unit-tests           PASS
+cmake-consumer       PASS
+bench-smoke          PASS
+baseline-cpu         PASS

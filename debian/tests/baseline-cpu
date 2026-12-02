@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+cd "$AUTOPKGTEST_TMP"
+bench=$(command -v sif-bench)
+for cpu in Nehalem Haswell; do
+    qemu-x86_64 -cpu "$cpu" "$bench" --sizes 64 --min-time 0.01 --csv "$cpu.csv" > /dev/null
+    echo "$cpu: $(cut -d, -f3 "$cpu.csv" | tail -n +2 | sort -u | tr '\n' ' ')"
+done
+! grep -q AVX2 Nehalem.csv   # no AVX2 on a pre-Haswell CPU ...
+grep -q plain Nehalem.csv    # ... but the portable backend still runs
+grep -q AVX2 Haswell.csv     # and AVX2 is selected where the CPU has it

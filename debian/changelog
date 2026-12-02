@@ -1,0 +1,18 @@
+simd-image-filters (1.0.0-1~noble1) noble; urgency=medium
+
+  * Initial packaging for Ubuntu (PPA): libsif1, libsif-dev, sif-bench.
+  * debian/patches:
+    - 0001: install rules, SONAME libsif.so.1, CMake package config, sif.pc.
+    - 0002: hide sif::detail so internal thread_local buffers are not ABI.
+    - 0003: build the AVX2 backend only on x86 (fixes arm64 FTBFS), ABI-
+      identical stub elsewhere.
+    - 0004: sif-bench writes reports only on request and fails on I/O errors.
+    - 0005: ship the sif-bench manual page upstream-side.
+    - 0006: link OpenMP privately so find_package(sif) works downstream.
+  * Symbols file shared by amd64 and arm64.
+  * Build with CMAKE_BUILD_RPATH_USE_ORIGIN so sif-bench is reproducible
+    independent of the build path.
+  * autopkgtest: upstream unit tests against the installed library, a CMake
+    consumer, a CLI smoke test and a pre-AVX2 CPU fallback test (amd64).
+
+ -- Otheneus <otheneus@users.noreply.github.com>  Wed, 02 Dec 2026 12:00:00 +0100

@@ -1,0 +1,83 @@
+Description: Ship a manual page for sif-bench
+ Install man/sif-bench.1 with the program instead of keeping it in debian/
+ (lintian: maintainer-manual-page).
+Author: Otheneus <otheneus@users.noreply.github.com>
+Forwarded: not-needed
+Last-Update: 2026-12-02
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b63c164..9262ebc 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -90,6 +90,7 @@ if(SIF_BUILD_BENCH)
+   target_link_libraries(sif_bench PRIVATE sif)
+   set_target_properties(sif_bench PROPERTIES OUTPUT_NAME sif-bench)
+   install(TARGETS sif_bench RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
++  install(FILES man/sif-bench.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+ endif()
+ 
+ # ----------------------------------------------------------------------------- install
+diff --git a/man/sif-bench.1 b/man/sif-bench.1
+new file mode 100644
+index 0000000..2a308c7
+--- /dev/null
++++ b/man/sif-bench.1
+@@ -0,0 +1,58 @@
++.TH SIF-BENCH 1 "December 2026" "simd-image-filters 1.0.0" "User Commands"
++.SH NAME
++sif-bench \- benchmark the backends of the SIMD image filters library
++.SH SYNOPSIS
++.B sif-bench
++.RB [ \-\-sizes
++.IR a,b,c ]
++.RB [ \-\-min\-time
++.IR seconds ]
++.RB [ \-\-csv
++.IR file ]
++.RB [ \-\-md
++.IR file ]
++.RB [ \-\-acc\-size
++.IR n ]
++.SH DESCRIPTION
++.B sif-bench
++runs Gaussian blur, Sobel edge detection and bilinear resize on a synthetic
++float image with every libsif backend available on this machine (plain C++,
++AVX2, AVX2 with OpenMP threads, and CUDA when the library was built with it).
++For each filter and image size it reports the median run time, the speed-up
++over the plain C++ backend and the numerical error against the plain C++ and
++a double-precision reference.
++.PP
++Progress and results are always printed to standard error; the
++.B \-\-csv
++and
++.B \-\-md
++options additionally write them to files.
++.PP
++The AVX2 backends are only used when the CPU supports AVX2 and FMA; on other
++CPUs and on non-x86 architectures only the plain C++ backend is measured.
++.SH OPTIONS
++.TP
++.BI \-\-sizes " a,b,c"
++Comma-separated square image sizes (default 256,512,1024,2048,4096).
++.TP
++.BI \-\-min\-time " seconds"
++Minimum measuring time per cell (default 0.5).
++.TP
++.BI \-\-csv " file"
++Write the results as CSV to
++.IR file .
++.TP
++.BI \-\-md " file"
++Write the results as Markdown tables to
++.IR file .
++.TP
++.BI \-\-acc\-size " n"
++Image size used for the accuracy columns (default 2048).
++.SH EXIT STATUS
++0 on success, 1 if a report file cannot be written, 2 on a usage error.
++.SH ENVIRONMENT
++.TP
++.B OMP_NUM_THREADS
++Number of threads used by the AVX2+OpenMP backend.
++.SH SEE ALSO
++https://github.com/Otheneus/simd-image-filters

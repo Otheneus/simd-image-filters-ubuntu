@@ -1,0 +1,92 @@
+Description: Add install rules, a SONAME, a CMake package config and a .pc file
+ Upstream builds libsif for in-tree use only: there are no install() rules, the
+ library has no SONAME and nothing tells consumers where it lives. Under
+ dh_auto_install that produced empty binary packages.
+ .
+ Use GNUInstallDirs (so Debian's multiarch libdir is honoured), give the shared
+ library VERSION/SOVERSION 1, export the sif::sif target with a versioned
+ sifConfig.cmake, ship sif.pc for pkg-config users and install the benchmark
+ as `sif-bench`.
+Author: Otheneus <otheneus@users.noreply.github.com>
+Forwarded: not-needed
+Last-Update: 2026-12-02
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9c8c9fc..cbcefb0 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -12,6 +12,8 @@ option(SIF_ENABLE_CUDA   "Build the CUDA backend if a CUDA compiler is found" ON
+ option(SIF_BUILD_TESTS   "Build unit tests (GoogleTest)" ON)
+ option(SIF_BUILD_BENCH   "Build the benchmark executable" ON)
+ 
++include(GNUInstallDirs)
++
+ # ----------------------------------------------------------------------------- library
+ add_library(sif
+   src/image.cpp
+@@ -19,7 +21,11 @@ add_library(sif
+   src/scalar.cpp
+   src/avx2.cpp
+   src/dispatch.cpp)
+-target_include_directories(sif PUBLIC include PRIVATE src)
++target_include_directories(sif PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
++                                      $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
++                               PRIVATE src)
++set_target_properties(sif PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
++add_library(sif::sif ALIAS sif)
+ 
+ if(MSVC)
+   target_compile_options(sif PRIVATE /W4 /fp:precise)
+@@ -70,8 +76,27 @@ endif()
+ if(SIF_BUILD_BENCH)
+   add_executable(sif_bench bench/bench.cpp)
+   target_link_libraries(sif_bench PRIVATE sif)
++  set_target_properties(sif_bench PROPERTIES OUTPUT_NAME sif-bench)
++  install(TARGETS sif_bench RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+ endif()
+ 
++# ----------------------------------------------------------------------------- install
++include(CMakePackageConfigHelpers)
++install(TARGETS sif EXPORT sifTargets
++        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
++        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
++install(DIRECTORY include/sif DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
++install(EXPORT sifTargets NAMESPACE sif:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/sif)
++configure_package_config_file(cmake/sifConfig.cmake.in
++  ${CMAKE_CURRENT_BINARY_DIR}/sifConfig.cmake INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/sif)
++write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/sifConfigVersion.cmake
++  COMPATIBILITY SameMajorVersion)
++install(FILES ${CMAKE_CURRENT_BINARY_DIR}/sifConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/sifConfigVersion.cmake
++        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/sif)
++configure_file(sif.pc.in sif.pc @ONLY)
++install(FILES ${CMAKE_CURRENT_BINARY_DIR}/sif.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
++
+ # ----------------------------------------------------------------------------- tests
+ if(SIF_BUILD_TESTS)
+   enable_testing()
+diff --git a/cmake/sifConfig.cmake.in b/cmake/sifConfig.cmake.in
+new file mode 100644
+index 0000000..f8f4bf9
+--- /dev/null
++++ b/cmake/sifConfig.cmake.in
+@@ -0,0 +1,4 @@
++@PACKAGE_INIT@
++
++include("${CMAKE_CURRENT_LIST_DIR}/sifTargets.cmake")
++check_required_components(sif)
+diff --git a/sif.pc.in b/sif.pc.in
+new file mode 100644
+index 0000000..c861aec
+--- /dev/null
++++ b/sif.pc.in
+@@ -0,0 +1,9 @@
++prefix=@CMAKE_INSTALL_PREFIX@
++libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
++includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
++
++Name: sif
++Description: SIMD image filters (Gaussian blur, Sobel, bilinear resize)
++Version: @PROJECT_VERSION@
++Libs: -L${libdir} -lsif
++Cflags: -I${includedir}

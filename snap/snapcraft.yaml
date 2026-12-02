@@ -1,0 +1,50 @@
+name: sif-bench
+base: core24
+version: '1.0.0'
+summary: Benchmark SIMD (AVX2/OpenMP) image filters on your CPU
+description: |
+  sif-bench runs Gaussian blur, Sobel edge detection and bilinear resize from
+  the simd-image-filters library with every backend your machine supports
+  (plain C++, AVX2, AVX2 + OpenMP) and reports the speed-up and the numerical
+  error of each backend against the plain C++ result.
+
+  Reports are written with --csv FILE and --md FILE (inside your home folder).
+  On CPUs without AVX2/FMA and on arm64 only the plain C++ backend runs.
+license: MIT
+website: https://github.com/Otheneus/simd-image-filters
+source-code: https://github.com/Otheneus/simd-image-filters-ubuntu
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  sif-bench:
+    command: usr/bin/sif-bench
+    plugs: [home]
+
+parts:
+  sif:
+    plugin: cmake
+    source: https://github.com/Otheneus/simd-image-filters.git
+    source-tag: v1.0.0
+    # Same quilt patches as the .deb, so the snap and the PPA ship identical code.
+    override-pull: |
+      craftctl default
+      for p in $(grep -v '^#' "$CRAFT_PROJECT_DIR/debian/patches/series"); do
+        patch -p1 < "$CRAFT_PROJECT_DIR/debian/patches/$p"
+      done
+    cmake-parameters:
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+      - -DSIF_ENABLE_CUDA=OFF
+      - -DSIF_BUILD_TESTS=OFF
+    build-packages: [g++, cmake]
+    stage-packages: [libgomp1]
+    prime:
+      - usr/bin/sif-bench
+      - usr/lib/*/libsif.so.*
+      - usr/lib/*/libgomp.so.*

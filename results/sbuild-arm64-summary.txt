@@ -1,0 +1,7 @@
+Host Architecture: arm64
+Build-Space: 17996
+Build-Time: 281
+Host Architecture: arm64
+Package-Time: 572
+Status: successful
+100% tests passed, 0 tests failed out of 47

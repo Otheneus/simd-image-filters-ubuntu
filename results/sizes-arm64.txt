@@ -1,0 +1,3 @@
+libsif-dev_1.0.0-1~noble1_arm64.deb	36 KiB installed	7924 bytes	8c937dd76cf3f437
+libsif1_1.0.0-1~noble1_arm64.deb	83 KiB installed	18124 bytes	5ee4ac77068db743
+sif-bench_1.0.0-1~noble1_arm64.deb	80 KiB installed	23496 bytes	d8808c6a3683f7f9

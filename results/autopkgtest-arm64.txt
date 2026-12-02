@@ -1,0 +1,6 @@
+=== autopkgtest summary (arm64)
+baseline-cpu         SKIP Test lists explicitly supported architectures, but the current architecture arm64 isn't listed.
+baseline-cpu         SKIP Test lists explicitly supported architectures, but the current architecture arm64 isn't listed.
+unit-tests           PASS
+cmake-consumer       PASS
+bench-smoke          PASS

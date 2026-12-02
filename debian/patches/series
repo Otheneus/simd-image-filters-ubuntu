@@ -1,0 +1,6 @@
+0001-cmake-install-rules-soname-and-package-config.patch
+0002-hide-internal-detail-symbols.patch
+0003-avx2-backend-x86-only.patch
+0004-bench-reports-only-on-request.patch
+0005-sif-bench-manual-page.patch
+0006-openmp-private-link-dependency.patch

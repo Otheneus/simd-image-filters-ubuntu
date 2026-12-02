@@ -1,0 +1,3 @@
+libsif-dev_1.0.0-1~noble1_amd64.deb	36 KiB installed	7928 bytes	f97ece92ec273f40
+libsif1_1.0.0-1~noble1_amd64.deb	80 KiB installed	25922 bytes	25210a2f7c44a9bc
+sif-bench_1.0.0-1~noble1_amd64.deb	72 KiB installed	24946 bytes	eb2c83874b11e175

@@ -1,0 +1,21 @@
+# Upstream's GoogleTest suite, rebuilt against the installed headers and library.
+Tests: unit-tests
+Depends: libsif-dev, libgtest-dev, g++, pkgconf
+Restrictions: allow-stderr
+
+# A downstream CMake project must find the library through find_package(sif).
+Tests: cmake-consumer
+Depends: libsif-dev, cmake, g++
+Restrictions: allow-stderr
+
+# The packaged command-line tool runs and writes its reports.
+Tests: bench-smoke
+Depends: sif-bench
+Restrictions: allow-stderr
+
+# The amd64 baseline has no AVX2. On an emulated Nehalem the library must fall back
+# to plain C++ (no SIGILL); on an emulated Haswell it must pick the AVX2 backends.
+Tests: baseline-cpu
+Depends: sif-bench, qemu-user
+Architecture: amd64
+Restrictions: allow-stderr

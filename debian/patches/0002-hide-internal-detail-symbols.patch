@@ -1,0 +1,40 @@
+Description: Keep sif::detail out of the shared library's ABI
+ src/common.hpp is a private header, but its function templates are emitted
+ with default visibility, so libsif.so.1 exported four internal symbols: the
+ thread_local scratch images of sif::detail::workspace<float|double> and their
+ guard variables. Exported, they would have to be tracked in the symbols file
+ and any change to the internal workspace would look like an ABI break.
+ Give the detail namespace hidden visibility; the export list shrinks from 44
+ to the 40 public sif:: functions.
+Author: Otheneus <otheneus@users.noreply.github.com>
+Forwarded: not-needed
+Last-Update: 2026-12-02
+---
+diff --git a/src/common.hpp b/src/common.hpp
+index d951408..78bcc12 100644
+--- a/src/common.hpp
++++ b/src/common.hpp
+@@ -10,7 +10,15 @@
+ 
+ #include "sif/image.hpp"
+ 
+-namespace sif::detail {
++#if defined(__GNUC__) || defined(__clang__)
++#define SIF_INTERNAL __attribute__((visibility("hidden")))
++#else
++#define SIF_INTERNAL
++#endif
++
++// Internal helpers (and their thread_local scratch buffers) are not part of the ABI.
++namespace sif {
++namespace SIF_INTERNAL detail {
+ 
+ inline int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
+ 
+@@ -58,4 +66,5 @@ std::vector<T> cast_vec(const std::vector<double>& v) {
+     return std::vector<T>(v.begin(), v.end());
+ }
+ 
+-}  // namespace sif::detail
++}  // namespace detail
++}  // namespace sif

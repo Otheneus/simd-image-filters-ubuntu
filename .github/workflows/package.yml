@@ -1,0 +1,75 @@
+name: package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  deb:
+    name: sbuild + lintian + autopkgtest (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }   # native arm64, no emulation
+    runs-on: ${{ matrix.runner }}
+    env:
+      STATE: ${{ github.workspace }}/../state
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          mkdir -p "$STATE/cache/sbuild" "$STATE/out" && chmod -R 777 "$STATE"
+          docker build -q -t sif-pkg:noble tools/
+      - name: Chroot cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.STATE }}/cache/sbuild
+          key: chroot-noble-${{ matrix.arch }}-${{ hashFiles('scripts/mkchroot.sh') }}-${{ github.run_id }}
+          restore-keys: chroot-noble-${{ matrix.arch }}-${{ hashFiles('scripts/mkchroot.sh') }}-
+      - name: Create chroot
+        run: |
+          [ -s "$STATE/cache/sbuild/noble-${{ matrix.arch }}.tar.zst" ] && exit 0
+          docker run --rm --privileged -v "$STATE/cache:/home/builder/.cache" -v "$PWD/scripts:/s:ro" \
+            sif-pkg:noble sh /s/mkchroot.sh noble ${{ matrix.arch }}
+      - name: sbuild
+        run: bash scripts/sbuild-docker.sh ${{ matrix.arch }}
+      - name: lintian (fail on errors and warnings)
+        run: |
+          bash scripts/lintian-docker.sh ${{ matrix.arch }} | tee lintian.txt
+          ! grep -E '^(E|W):' lintian.txt
+      - name: autopkgtest
+        run: bash scripts/autopkgtest-docker.sh ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debs-${{ matrix.arch }}
+          path: |
+            ${{ env.STATE }}/out/${{ matrix.arch }}/*.deb
+            ${{ env.STATE }}/out/${{ matrix.arch }}/*.ddeb
+            ${{ env.STATE }}/out/${{ matrix.arch }}/*.buildinfo
+            lintian.txt
+
+  snap:
+    name: snap (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: snap
+      - name: Install and run the snap
+        run: |
+          sudo snap install --dangerous ${{ steps.snap.outputs.snap }}
+          sif-bench --sizes 64,128 --min-time 0.01 --csv ~/r.csv
+          test -s ~/r.csv
+          ls -l ${{ steps.snap.outputs.snap }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snap-${{ matrix.runner }}
+          path: ${{ steps.snap.outputs.snap }}

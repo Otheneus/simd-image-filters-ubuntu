@@ -1,0 +1,4 @@
+# GitHub tag archives are named vX.Y.Z.tar.gz; filenamemangle gives them the package name.
+simd-image-filters source: prefer-uscan-symlink *
+# Upstream does not publish OpenPGP signatures for its tags.
+simd-image-filters source: debian-watch-does-not-check-openpgp-signature [debian/watch]

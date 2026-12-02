@@ -1,0 +1,5 @@
+N: Upstream does not publish OpenPGP signatures for its tags.
+O: simd-image-filters source: debian-watch-does-not-check-openpgp-signature [debian/watch]
+N: GitHub tag archives are named vX.Y.Z.tar.gz; filenamemangle gives them
+N: the package name.
+O: simd-image-filters source: prefer-uscan-symlink filenamemangle s%(?:.*?)?v?(\d[\d.]*)\.tar\.gz%@PACKAGE@-$1.tar.gz% [debian/watch:4]

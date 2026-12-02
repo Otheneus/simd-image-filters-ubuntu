@@ -1,0 +1,12 @@
+#!/usr/bin/make -f
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+# CMAKE_BUILD_RPATH_USE_ORIGIN: the in-tree RPATH of sif-bench would otherwise be the
+# absolute build directory; CMake strips it at install time but leaves its bytes as NUL
+# padding in .dynstr, so the binary's size depended on the build path (not reproducible).
+override_dh_auto_configure:
+	dh_auto_configure -- -DSIF_ENABLE_CUDA=OFF -DBUILD_SHARED_LIBS=ON \
+	                     -DCMAKE_BUILD_RPATH_USE_ORIGIN=ON

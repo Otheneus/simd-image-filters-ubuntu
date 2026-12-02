@@ -1,0 +1,41 @@
+Description: Link OpenMP privately so find_package(sif) works downstream
+ The autopkgtest cmake-consumer failed:
+   CMake Error at /usr/lib/x86_64-linux-gnu/cmake/sif/sifTargets.cmake:71:
+     The link interface of target "sif::sif" contains: OpenMP::OpenMP_CXX
+     but the target was not found.
+ libsif linked OpenMP PUBLIC (needed when it was only a static in-tree
+ library), so the exported target required every consumer to define
+ OpenMP::OpenMP_CXX. The public headers do not use OpenMP and the shared
+ library already carries libgomp as NEEDED, so make the dependency and the
+ SIF_HAVE_OPENMP define PRIVATE, and link sif-bench to OpenMP itself.
+Author: Otheneus <otheneus@users.noreply.github.com>
+Forwarded: not-needed
+Last-Update: 2026-12-02
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9262ebc..cf1bbaf 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -51,8 +51,10 @@ endif()
+ 
+ find_package(OpenMP)
+ if(OpenMP_CXX_FOUND)
+-  target_link_libraries(sif PUBLIC OpenMP::OpenMP_CXX)
+-  target_compile_definitions(sif PUBLIC SIF_HAVE_OPENMP)
++  # PRIVATE: the public headers do not use OpenMP, so consumers need neither -fopenmp
++  # nor an OpenMP::OpenMP_CXX target (the .so already records libgomp as NEEDED).
++  target_link_libraries(sif PRIVATE OpenMP::OpenMP_CXX)
++  target_compile_definitions(sif PRIVATE SIF_HAVE_OPENMP)
+ else()
+   message(WARNING "OpenMP not found: the AVX2+OpenMP backend will be unavailable")
+ endif()
+@@ -88,6 +90,9 @@ endif()
+ if(SIF_BUILD_BENCH)
+   add_executable(sif_bench bench/bench.cpp)
+   target_link_libraries(sif_bench PRIVATE sif)
++  if(OpenMP_CXX_FOUND)
++    target_link_libraries(sif_bench PRIVATE OpenMP::OpenMP_CXX)  # bench calls omp_get_max_threads()
++  endif()
+   set_target_properties(sif_bench PROPERTIES OUTPUT_NAME sif-bench)
+   install(TARGETS sif_bench RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+   install(FILES man/sif-bench.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Build upstream's tests/test_filters.cpp against the *installed* libsif (not the build tree).
+set -eu
+cd "$AUTOPKGTEST_TMP"
+g++ -std=c++17 -O2 -o test_filters "$OLDPWD/tests/test_filters.cpp" \
+    $(pkg-config --cflags --libs sif) $(pkg-config --cflags --libs gtest_main)
+echo "linked against: $(ldd ./test_filters | grep libsif)"
+./test_filters --gtest_brief=1

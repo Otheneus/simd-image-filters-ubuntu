@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$AUTOPKGTEST_TMP"
+sif-bench --sizes 64,128 --min-time 0.01 --csv r.csv --md r.md
+test -s r.csv && test -s r.md
+grep -q "plain C++" r.csv
+echo "backends measured: $(cut -d, -f3 r.csv | tail -n +2 | sort -u | tr '\n' ' ')"
+
+# No report files unless asked for.
+mkdir quiet && (cd quiet && sif-bench --sizes 64 --min-time 0.01 2> out.txt)
+test "$(ls quiet)" = "out.txt" && grep -q "plain C++" quiet/out.txt
+
+# A report that cannot be written is an error, not a silent success.
+if sif-bench --sizes 64 --min-time 0.01 --csv /nonexistent/dir/r.csv > /dev/null 2>&1; then
+    echo "expected failure writing to an unwritable path" >&2; exit 1
+fi

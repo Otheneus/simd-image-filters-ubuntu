@@ -1,0 +1,44 @@
+Source: simd-image-filters
+Section: libs
+Priority: optional
+Maintainer: Otheneus <otheneus@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cmake, libgtest-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/Otheneus/simd-image-filters
+Vcs-Browser: https://github.com/Otheneus/simd-image-filters-ubuntu
+Vcs-Git: https://github.com/Otheneus/simd-image-filters-ubuntu.git
+Rules-Requires-Root: no
+
+Package: libsif1
+Architecture: any
+Multi-Arch: same
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: SIMD image filters library (Gaussian blur, Sobel, bilinear resize)
+ libsif implements Gaussian blur, Sobel edge detection and bilinear resize
+ on single-channel float images, with a plain C++ backend and a hand-written
+ AVX2+FMA backend (optionally threaded with OpenMP). The fastest backend is
+ picked at run time from the CPU's capabilities.
+ .
+ This package contains the shared library.
+
+Package: libsif-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends: libsif1 (= ${binary:Version}), ${misc:Depends}
+Description: SIMD image filters library - development files
+ libsif implements Gaussian blur, Sobel edge detection and bilinear resize
+ on single-channel float images, with a plain C++ backend and a hand-written
+ AVX2+FMA backend (optionally threaded with OpenMP).
+ .
+ This package contains the headers, the CMake package configuration and the
+ pkg-config file.
+
+Package: sif-bench
+Section: science
+Architecture: any
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: benchmark for the SIMD image filters library
+ sif-bench times every libsif backend available on the machine (plain C++,
+ AVX2, AVX2+OpenMP) at several image sizes and reports the speed-up and the
+ numerical error of each backend against the plain C++ result.

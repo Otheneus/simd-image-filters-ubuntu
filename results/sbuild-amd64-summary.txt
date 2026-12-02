@@ -1,0 +1,7 @@
+Host Architecture: amd64
+Build-Space: 18836
+Build-Time: 21
+Host Architecture: amd64
+Package-Time: 79
+Status: successful
+100% tests passed, 0 tests failed out of 47
