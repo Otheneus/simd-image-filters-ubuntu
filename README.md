@@ -98,7 +98,7 @@ CI (`.github/workflows/package.yml`) does the same on `ubuntu-24.04` and
 
 | Where | Install | Status |
 |---|---|---|
-| Launchpad PPA [`ppa:otheneus/sif`](https://launchpad.net/~otheneus/+archive/ubuntu/sif) | `sudo add-apt-repository ppa:otheneus/sif && sudo apt install sif-bench libsif-dev` | noble, amd64 + arm64: signed upload accepted 2026-12-02, builds queued on Launchpad ([amd64](https://launchpad.net/~otheneus/+archive/ubuntu/sif/+build/34061608), [arm64](https://launchpad.net/~otheneus/+archive/ubuntu/sif/+build/34061609)) |
+| Launchpad PPA [`ppa:otheneus/sif`](https://launchpad.net/~otheneus/+archive/ubuntu/sif) | `sudo add-apt-repository ppa:otheneus/sif && sudo apt install sif-bench libsif-dev` | noble: **amd64 + arm64 built by Launchpad** (47/47 upstream tests pass on both builders; [amd64](https://launchpad.net/~otheneus/+archive/ubuntu/sif/+build/34061608) 2 min 48 s, [arm64](https://launchpad.net/~otheneus/+archive/ubuntu/sif/+build/34061609) 6 min 10 s). Install tested in a clean ubuntu:24.04 (amd64) container |
 | Snap Store [`sif-bench`](https://snapcraft.io/sif-bench) | `sudo snap install sif-bench` | rev 1 (amd64) + rev 2 (arm64) on `stable`; public once the Store's manual name review is done |
 
 How it was published (reusable for the next version):
